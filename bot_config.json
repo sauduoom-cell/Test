@@ -1,0 +1,38 @@
+{
+  "account_equity": 1000,
+  "risk_pct": 0.5,
+  "max_alerts_per_day": 12,
+  "corr_cap": 2,
+  "corr_window_h": 4,
+  "heartbeat_hour_utc": 6,
+  "max_bar_age_min": {"M5": 12, "M15": 25},
+  "sessions_utc": {"fx": [7, 16], "fx_asia": [0, 16], "gold": [7, 17], "index": [7, 21], "crypto": null},
+  "contract_size": {"fx": 100000, "gold": 100, "index": 1, "crypto": 1},
+  "volume_step": 0.01,
+  "universe": {
+    "forex": ["EURUSD","GBPUSD","USDJPY","USDCHF","USDCAD","AUDUSD","NZDUSD",
+              "EURGBP","EURJPY","EURCHF","EURCAD","EURAUD","EURNZD",
+              "GBPJPY","GBPCHF","GBPCAD","GBPAUD","GBPNZD",
+              "AUDJPY","AUDCHF","AUDCAD","AUDNZD","NZDJPY","NZDCHF","NZDCAD",
+              "CADJPY","CADCHF","CHFJPY"],
+    "gold": {"XAUUSD": ["XAUUSD"]},
+    "index": {"US30": ["US30"], "US100": ["USTEC", "US100"]},
+    "crypto": {"BTCUSD": ["BTCUSD"]}
+  },
+  "agents": {
+    "squeeze":   {"enabled": true},
+    "trendline": {"enabled": true},
+    "momentum":  {"enabled": true, "symbols": ["XAUUSD", "US30", "US100", "EURUSD", "BTCUSD"]},
+    "range":     {"enabled": true}
+  },
+  "params": {
+    "bb_period": 20, "bb_dev": 2.0, "kc_period": 20, "kc_mult": 1.5,
+    "atr_period": 14, "ema_trend": 50, "rsi_period": 14, "rsi_buy": 55, "rsi_sell": 45,
+    "squeeze_lookback": 6, "sl_atr": 1.5, "tp_r": 2.0,
+    "pivot_k": 3, "tl_touch_tol_atr": 0.3, "tl_lookback": 120, "tl_min_span": 15,
+    "tl_retest_max_bars": 8, "tl_sl_min_atr": 1.0, "tl_sl_max_atr": 2.0,
+    "scalp_adx_min": 25, "scalp_sl_atr": 1.1, "scalp_tp_r": 1.5,
+    "range_bb_dev": 2.5, "range_rsi_hi": 70, "range_rsi_lo": 30, "range_adx_max": 20,
+    "range_lookback": 20
+  }
+}
