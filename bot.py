@@ -10,6 +10,7 @@ import requests
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from agents import AGENTS
+import results
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TF_SEC = {"M5": 300, "M15": 900, "H1": 3600}
@@ -88,15 +89,15 @@ class Exness:
 
     # ---------- التداول ----------
     def snapshot(self):
-        """يرجع (equity أو None، مجموعة رموز الصفقات المفتوحة، عدد الصفقات)."""
+        """يرجع (equity أو None، مجموعة رموز الصفقات المفتوحة، عدد الصفقات، الرصيد Balance)."""
         try:
             r = self._get(self.ap, f"/v1/trading/accounts/{self.account}/snapshot")
             print(f"snapshot: HTTP {r.status_code}")
             if not r.ok:
-                return None, set(), 0
+                return None, set(), 0, None
             j = r.json()
         except Exception as e:
-            print("snapshot error:", type(e).__name__); return None, set(), 0
+            print("snapshot error:", type(e).__name__); return None, set(), 0, None
         root = j.get("payload", j) if isinstance(j, dict) else {}
         st = root.get("account_state") or {}
         def num(k):
@@ -111,7 +112,7 @@ class Exness:
         eq = min(cands) if cands else None
         pos = root.get("positions") or []
         syms = {str(p.get("instrument", "")) for p in pos if isinstance(p, dict)}
-        return eq, syms, len(pos)
+        return eq, syms, len(pos), bal
 
     def open_position(self, name, side, volume, sl, tp, idem):
         body = {"instrument": name, "side": side.lower(), "volume": volume,
@@ -392,6 +393,7 @@ def load_state(now):
     except Exception:
         st = {}
     st.setdefault("sent", {}); st.setdefault("recent", []); st.setdefault("hb", "")
+    st.setdefault("open", {})
     today = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%d")
     if st.get("daily", {}).get("date") != today:
         st["daily"] = {"date": today, "count": 0}
@@ -457,14 +459,18 @@ def main():
                   f"({(now - cs[-1]['t'] - 900) / 60:.0f} min since close)")
 
     auto = cfg.get("auto_trade", False)
-    equity, open_syms, n_open = (None, set(), 0)
+    equity, open_syms, n_open, bal = (None, set(), 0, None)
     if auto:
-        equity, open_syms, n_open = ex.snapshot()
+        equity, open_syms, n_open, bal = ex.snapshot()
         if cfg.get("equity_override"):
             cfg["account_equity"] = float(cfg["equity_override"])   # رصيد ثابت تحدده أنت
         elif equity is not None:
             cfg["account_equity"] = equity   # الرصيد الحقيقي من Exness
         print(f"equity={equity} open={n_open} {sorted(open_syms)}")
+        try:   # بطاقات نتيجة الصفقات المقفولة؛ أي خطأ فيها ما يوقف السكانر
+            results.check_closed(state, open_syms, bal, data, now)
+        except Exception as e:
+            print("results error:", type(e).__name__, e)
 
     tickets, keys = scan(data, universe, cfg, state, now, prices)
     for k in keys:
@@ -475,7 +481,14 @@ def main():
         if auto:
             msg += "\n" + execute(ex, t, name_of[t["alias"]], cfg, prices, data, open_syms, n_open)
             if "✅" in msg.splitlines()[-1]:
-                open_syms.add(name_of[t["alias"]]); n_open += 1
+                nm = name_of[t["alias"]]
+                open_syms.add(nm); n_open += 1
+                m = re.search(r" ([0-9.]+) لوت", msg.splitlines()[-1])
+                state.setdefault("open", {})[nm] = {
+                    "alias": t["alias"], "side": t["sig"]["side"],
+                    "lots": m.group(1) if m else "0.01",
+                    "entry": t["sig"]["entry"], "sl": t["sig"]["sl"], "tp": t["sig"]["tp"],
+                    "t": now, "seen": False}
         tg(msg)
     print(f"alerts sent: {len(tickets)}")
     today = dt.strftime("%Y-%m-%d")
