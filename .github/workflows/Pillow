@@ -1,1 +1,1 @@
-pip install requests cryptography pillow.
+pip install requests cryptography pillow
