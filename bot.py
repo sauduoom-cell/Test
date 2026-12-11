@@ -1,5 +1,5 @@
 """
-سكانر Exness متعدد الأصول — 4 وكلاء + مدير مخاطر (تنبيهات تليجرام فقط، بدون تنفيذ).
+سكانر Exness متعدد الأصول — 4 وكلاء + مدير مخاطر + تنفيذ تلقائي (auto_trade في bot_config.json).
 الوكلاء: Squeeze / Trendline / Momentum / Range  (انظر agents.py)
 المدير: فلتر الجلسات، دمج الإشارات المتوافقة، رفض المتضاربة، تحذير الارتباط، حد يومي، حجم المخاطرة.
 """
@@ -62,21 +62,76 @@ class Exness:
                          "https://api.exness-api.com"]
         self.ap = None
 
-    def _get(self, base, path):
+    def _req(self, method, base, path, body=None, idem=""):
+        data = json.dumps(body, separators=(",", ":")).encode() if body is not None else b""
         for attempt in range(3):
             ts = int(time.time() * 1000)
-            payload = {"api_key": self.api_key, "idempotency_key": "", "timestamp": ts,
-                       "sign_version": 1, "method": "GET", "path": path,
-                       "body_hash": b64u(hashlib.sha256(b"").digest())}
+            payload = {"api_key": self.api_key, "idempotency_key": idem, "timestamp": ts,
+                       "sign_version": 1, "method": method, "path": path,
+                       "body_hash": b64u(hashlib.sha256(data).digest())}
             raw = json.dumps(payload, separators=(",", ":")).encode()
-            headers = {"EXN-API-KEY": self.api_key, "EXN-IDEMPOTENCY-KEY": "",
+            headers = {"EXN-API-KEY": self.api_key, "EXN-IDEMPOTENCY-KEY": idem,
                        "EXN-TIMESTAMP": str(ts), "EXN-SIGN-VERSION": "1",
                        "EXN-DATA": b64u(raw), "EXN-SIGN": b64u(self.key.sign(raw))}
-            r = requests.get(base + path, headers=headers, timeout=15, allow_redirects=False)
+            if data:
+                headers["Content-Type"] = "application/json"
+            r = requests.request(method, base + path, headers=headers, data=data or None,
+                                 timeout=15, allow_redirects=False)
+            # نفس مفتاح الـ idempotency = إعادة محاولة آمنة بدون تكرار الصفقة
             if r.status_code not in (429, 500, 502, 503):
                 return r
             time.sleep(1 + attempt)
         return r
+
+    def _get(self, base, path):
+        return self._req("GET", base, path)
+
+    # ---------- التداول ----------
+    def snapshot(self):
+        """يرجع (equity أو None، مجموعة رموز الصفقات المفتوحة، عدد الصفقات)."""
+        try:
+            r = self._get(self.ap, f"/v1/trading/accounts/{self.account}/snapshot")
+            print(f"snapshot: HTTP {r.status_code}")
+            if not r.ok:
+                return None, set(), 0
+            j = r.json()
+        except Exception as e:
+            print("snapshot error:", type(e).__name__); return None, set(), 0
+        root = j.get("payload", j) if isinstance(j, dict) else {}
+        st = root.get("account_state") or {}
+        try:
+            eq = float(st.get("equity")) if st.get("equity") is not None else None
+        except (TypeError, ValueError):
+            eq = None
+        pos = root.get("positions") or []
+        syms = {str(p.get("instrument", "")) for p in pos if isinstance(p, dict)}
+        return eq, syms, len(pos)
+
+    def open_position(self, name, side, volume, sl, tp, idem):
+        body = {"instrument": name, "side": side.lower(), "volume": volume,
+                "stop_loss_price": sl, "take_profit_price": tp}
+        r = self._req("POST", self.ap, f"/v1/trading/accounts/{self.account}/positions", body, idem)
+        try:
+            j = r.json()
+        except Exception:
+            j = {}
+        if not r.ok:
+            return False, f"HTTP {r.status_code} {j.get('code', '')} {j.get('error_message') or j.get('message') or r.text[:150]}"
+        op = j.get("operation_id")
+        if not op:
+            return True, str(j.get("status", "accepted"))
+        for _ in range(5):   # العملية غير متزامنة: ننتظر النتيجة النهائية
+            time.sleep(1.5)
+            try:
+                s = self._get(self.ap, f"/v1/trading/accounts/{self.account}/operations/{op}").json()
+            except Exception:
+                continue
+            stt = str(s.get("status", "")).lower()
+            if stt in ("success", "succeeded", "completed", "done", "filled", "executed"):
+                return True, stt
+            if stt in ("failed", "rejected", "error", "cancelled", "canceled"):
+                return False, f"{stt}: {s.get('error_code', '')} {s.get('error_message', '')}"
+        return True, f"pending (operation {op})"
 
     def connect(self):
         for gw in self.gateways:
@@ -164,6 +219,18 @@ def usd_per_unit(ccy, prices):
     return None
 
 
+def calc_lots(alias, cls, sig, cfg, prices, equity):
+    """يرجع اللوت المحسوب أو None إذا أقل لوت يتجاوز المخاطرة."""
+    risk_usd = equity * cfg["risk_pct"] / 100
+    quote_usd = usd_per_unit(alias[3:], prices) if cls in ("fx", "fx_asia") else 1.0
+    if not quote_usd:
+        return None
+    cs = cfg["contract_size"]["fx" if cls == "fx_asia" else cls]
+    step = cfg["volume_step"]
+    lots = math.floor(risk_usd / quote_usd / sig["dist"] / cs / step + 1e-9) * step
+    return min(lots, cfg.get("max_lots", 1.0)) if lots >= step else None
+
+
 def size_text(alias, cls, sig, cfg, prices):
     risk_usd = cfg["account_equity"] * cfg["risk_pct"] / 100
     quote_usd = usd_per_unit(alias[3:], prices) if cls in ("fx", "fx_asia") else 1.0
@@ -243,7 +310,8 @@ def scan(data, universe, cfg, state, now, prices):
                  f"ملاحظة: " + " | ".join(f"{i[2]['agent']}: {i[2]['note']}" for i in items)]
         if warns:
             lines.append("⚠️ ارتباط: تعرض مكرر على " + ", ".join(warns) + " — لا تضاعف المخاطرة")
-        tickets.append("\n".join(lines))
+        tickets.append({"text": "\n".join(lines), "alias": alias, "cls": cls, "sig": main,
+                        "key": items[0][3]})
         keys += [i[3] for i in items]
         batch_exp.append({"alias": alias, "exp": exp})
         recent_entry = {"alias": alias, "exp": exp, "ts": now}
@@ -251,6 +319,33 @@ def scan(data, universe, cfg, state, now, prices):
         day_count += 1
     state["daily"]["count"] = day_count
     return tickets, keys
+
+
+# ---------------- التنفيذ ----------------
+def execute(ex, t, name, cfg, prices, data, open_syms, n_open):
+    alias, cls, sig = t["alias"], t["cls"], t["sig"]
+    if n_open >= cfg.get("max_open_positions", 3):
+        return f"⏸ ما نُفذت: وصلنا حد الصفقات المفتوحة ({n_open})"
+    if name in open_syms:
+        return f"⏸ ما نُفذت: فيه صفقة مفتوحة على {name}"
+    # السعر الحالي = إغلاق آخر شمعة M5 (أو M15) — نرفض لو السعر ابتعد كثير عن الدخول
+    d = data.get(alias, {})
+    cur = (d.get("M5") or d.get("M15"))[-1]["c"]
+    slip_r = (cur - sig["entry"]) / sig["dist"] * (1 if sig["side"] == "BUY" else -1)
+    if slip_r > cfg.get("max_slippage_r", 0.3):
+        return f"⏸ ما نُفذت: السعر تحرك {slip_r:.2f}R بعيد عن الدخول"
+    if (sig["side"] == "BUY" and not (sig["sl"] < cur < sig["tp"])) or \
+       (sig["side"] == "SELL" and not (sig["tp"] < cur < sig["sl"])):
+        return "⏸ ما نُفذت: السعر تجاوز الوقف أو الهدف"
+    lots = calc_lots(alias, cls, sig, cfg, prices, cfg["account_equity"])
+    if not lots:
+        return "⏸ ما نُفذت: أقل لوت يتجاوز نسبة المخاطرة"
+    idem = "devil-" + hashlib.sha256(t["key"].encode()).hexdigest()[:40]
+    ok, info = ex.open_position(name, sig["side"], f"{lots:.2f}",
+                                fmt(sig["sl"], sig["entry"]), fmt(sig["tp"], sig["entry"]), idem)
+    print(f"order {name} {sig['side']} {lots:.2f}: {ok} {info}")
+    return (f"✅ نُفذت على Exness: {name} {lots:.2f} لوت ({info})" if ok
+            else f"❌ فشل التنفيذ: {info}")
 
 
 # ---------------- الحالة ----------------
@@ -322,16 +417,30 @@ def main():
                   f"{datetime.fromtimestamp(cs[-1]['t'], timezone.utc):%Y-%m-%d %H:%M}Z "
                   f"({(now - cs[-1]['t'] - 900) / 60:.0f} min since close)")
 
+    auto = cfg.get("auto_trade", False)
+    equity, open_syms, n_open = (None, set(), 0)
+    if auto:
+        equity, open_syms, n_open = ex.snapshot()
+        if equity is not None:
+            cfg["account_equity"] = equity   # الرصيد الحقيقي بدل الرقم الثابت
+        print(f"equity={equity} open={n_open} {sorted(open_syms)}")
+
     tickets, keys = scan(data, universe, cfg, state, now, prices)
     for k in keys:
         state["sent"][k] = now
+    name_of = {a: n for a, n, _ in universe}
     for t in tickets:
-        tg(t)
+        msg = t["text"]
+        if auto:
+            msg += "\n" + execute(ex, t, name_of[t["alias"]], cfg, prices, data, open_syms, n_open)
+            if "✅" in msg.splitlines()[-1]:
+                open_syms.add(name_of[t["alias"]]); n_open += 1
+        tg(msg)
     print(f"alerts sent: {len(tickets)}")
 
     today = dt.strftime("%Y-%m-%d")
     if dt.hour == cfg["heartbeat_hour_utc"] and state["hb"] != today:
-        tg(f"💚 السكانر شغال ({len(prices)} رمز، تنبيه فقط).")
+        tg(f"💚 السكانر شغال ({len(prices)} رمز، {'تنفيذ تلقائي' if auto else 'تنبيه فقط'}).")
         state["hb"] = today
     save_state(state)
     if ok == 0:
