@@ -7,13 +7,13 @@
  "equity_override": null,
  "account_equity": 1000,
  "risk_pct": 0.5,
- "max_alerts_per_day": 12,
+ "max_alerts_per_day": 30,
  "corr_cap": 2,
  "corr_window_h": 4,
  "heartbeat_hour_utc": 6,
  "max_bar_age_min": {
-  "M5": 12,
-  "M15": 25
+  "M5": 20,
+  "M15": 40
  },
  "sessions_utc": {
   "fx": [
