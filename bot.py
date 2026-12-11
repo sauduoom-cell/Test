@@ -99,10 +99,16 @@ class Exness:
             print("snapshot error:", type(e).__name__); return None, set(), 0
         root = j.get("payload", j) if isinstance(j, dict) else {}
         st = root.get("account_state") or {}
-        try:
-            eq = float(st.get("equity")) if st.get("equity") is not None else None
-        except (TypeError, ValueError):
-            eq = None
+        def num(k):
+            try:
+                return float(st[k]) if st.get(k) is not None else None
+            except (TypeError, ValueError):
+                return None
+        bal, eqt = num("balance"), num("equity")
+        print(f"balance={bal} equity={eqt} credit={st.get('credit')}")
+        # الرصيد الفعلي (Balance) بدون بونص أو أرباح عائمة؛ وإذا الخسارة العائمة أكبر نأخذ الأقل
+        cands = [x for x in (bal, eqt) if x]
+        eq = min(cands) if cands else None
         pos = root.get("positions") or []
         syms = {str(p.get("instrument", "")) for p in pos if isinstance(p, dict)}
         return eq, syms, len(pos)
@@ -216,19 +222,49 @@ def usd_per_unit(ccy, prices):
         return prices[ccy + "USD"]
     if prices.get("USD" + ccy):
         return 1 / prices["USD" + ccy]
+    # تحويل مثلثي: مثلاً JPY عن طريق GBPJPY ÷ GBPUSD
+    for pair, px in prices.items():
+        if len(pair) != 6 or not px:
+            continue
+        base, quote = pair[:3], pair[3:]
+        if quote == ccy and base != "USD":
+            b = usd_per_unit_direct(base, prices)
+            if b:
+                return b / px
+        if base == ccy and quote != "USD":
+            q = usd_per_unit_direct(quote, prices)
+            if q:
+                return q * px
+    return None
+
+
+def usd_per_unit_direct(ccy, prices):
+    if ccy == "USD":
+        return 1.0
+    if prices.get(ccy + "USD"):
+        return prices[ccy + "USD"]
+    if prices.get("USD" + ccy):
+        return 1 / prices["USD" + ccy]
     return None
 
 
 def calc_lots(alias, cls, sig, cfg, prices, equity):
-    """يرجع اللوت المحسوب أو None إذا أقل لوت يتجاوز المخاطرة."""
+    """يرجع (اللوت، None) أو (None، سبب الرفض)."""
     risk_usd = equity * cfg["risk_pct"] / 100
     quote_usd = usd_per_unit(alias[3:], prices) if cls in ("fx", "fx_asia") else 1.0
     if not quote_usd:
-        return None
+        return None, f"تعذر تحويل {alias[3:]} للدولار"
     cs = cfg["contract_size"]["fx" if cls == "fx_asia" else cls]
     step = cfg["volume_step"]
     lots = math.floor(risk_usd / quote_usd / sig["dist"] / cs / step + 1e-9) * step
-    return min(lots, cfg.get("max_lots", 1.0)) if lots >= step else None
+    if lots >= step:
+        return min(lots, cfg.get("max_lots", 1.0)), None
+    # الحساب صغير: نسمح بأقل لوت إذا مخاطرته ضمن الحد الأعلى المسموح
+    min_risk = step * cs * sig["dist"] * quote_usd
+    cap = cfg.get("min_lot_max_risk_pct", 1.0)
+    if min_risk <= equity * cap / 100:
+        return step, None
+    return None, f"أقل لوت يخاطر بـ ${min_risk:.2f} ({min_risk / equity * 100:.2f}%) > {cap}%"
 
 
 def size_text(alias, cls, sig, cfg, prices):
@@ -337,14 +373,14 @@ def execute(ex, t, name, cfg, prices, data, open_syms, n_open):
     if (sig["side"] == "BUY" and not (sig["sl"] < cur < sig["tp"])) or \
        (sig["side"] == "SELL" and not (sig["tp"] < cur < sig["sl"])):
         return "⏸ ما نُفذت: السعر تجاوز الوقف أو الهدف"
-    lots = calc_lots(alias, cls, sig, cfg, prices, cfg["account_equity"])
+    lots, why = calc_lots(alias, cls, sig, cfg, prices, cfg["account_equity"])
     if not lots:
-        return "⏸ ما نُفذت: أقل لوت يتجاوز نسبة المخاطرة"
+        return f"⏸ ما نُفذت: {why}"
     idem = "devil-" + hashlib.sha256(t["key"].encode()).hexdigest()[:40]
     ok, info = ex.open_position(name, sig["side"], f"{lots:.2f}",
                                 fmt(sig["sl"], sig["entry"]), fmt(sig["tp"], sig["entry"]), idem)
     print(f"order {name} {sig['side']} {lots:.2f}: {ok} {info}")
-    return (f"✅ نُفذت على Exness: {name} {lots:.2f} لوت ({info})" if ok
+    return (f"✅ نُفذت على Exness: {name} {lots:.2f} لوت ({info}) — رصيد الحساب ${cfg['account_equity']:.2f}" if ok
             else f"❌ فشل التنفيذ: {info}")
 
 
@@ -410,6 +446,9 @@ def main():
                 if tf == "M15":
                     prices[alias] = cs[-1]["c"]
     print(f"fetched {ok}/{len(tasks)} series, {len(prices)} symbols")
+    nofx = [a for a in cfg["universe"]["forex"] if a not in prices]
+    if nofx:
+        print("no M15 price for:", ",".join(nofx))
     for alias in list(data)[:3]:
         cs = data[alias].get("M15")
         if cs:
@@ -421,8 +460,10 @@ def main():
     equity, open_syms, n_open = (None, set(), 0)
     if auto:
         equity, open_syms, n_open = ex.snapshot()
-        if equity is not None:
-            cfg["account_equity"] = equity   # الرصيد الحقيقي بدل الرقم الثابت
+        if cfg.get("equity_override"):
+            cfg["account_equity"] = float(cfg["equity_override"])   # رصيد ثابت تحدده أنت
+        elif equity is not None:
+            cfg["account_equity"] = equity   # الرصيد الحقيقي من Exness
         print(f"equity={equity} open={n_open} {sorted(open_syms)}")
 
     tickets, keys = scan(data, universe, cfg, state, now, prices)
@@ -437,8 +478,12 @@ def main():
                 open_syms.add(name_of[t["alias"]]); n_open += 1
         tg(msg)
     print(f"alerts sent: {len(tickets)}")
-
     today = dt.strftime("%Y-%m-%d")
+    if auto and state.get("eq_shown") != today:
+        tg(f"ℹ️ رصيد الحساب من Exness (تلقائي): ${cfg['account_equity']:.2f}"
+           f" | صفقات مفتوحة: {n_open}")
+        state["eq_shown"] = today
+
     if dt.hour == cfg["heartbeat_hour_utc"] and state["hb"] != today:
         tg(f"💚 السكانر شغال ({len(prices)} رمز، {'تنفيذ تلقائي' if auto else 'تنبيه فقط'}).")
         state["hb"] = today
