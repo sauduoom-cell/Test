@@ -104,7 +104,7 @@ def check_closed(state, open_syms, bal, data, now):
     for n, p in tracked.items():
         if n in open_syms:
             p["seen"] = True
-    closed = [n for n, p in tracked.items() if n not in open_syms and p.get("seen")]
+    closed = [n for n, p in tracked.items() if n not in open_syms and p.get("seen") and now - p["t"] > 180]
     # أوامر ما انفتحت أبداً ومر عليها ساعة: نشيلها بدون إرسال
     for n in [n for n, p in tracked.items() if not p.get("seen") and now - p["t"] > 3600]:
         tracked.pop(n)
