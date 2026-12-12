@@ -441,7 +441,7 @@ def main():
             print(f"{alias} {tf}: error {type(e).__name__}"); return t, []
 
     data, prices, ok = {}, {}, 0
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(2) as pool:
         for (alias, name, cls, tf), cs in pool.map(fetch, tasks):
             if cs:
                 data.setdefault(alias, {})[tf] = cs; ok += 1
@@ -500,9 +500,18 @@ def main():
     if dt.hour == cfg["heartbeat_hour_utc"] and state["hb"] != today:
         tg(f"💚 السكانر شغال ({len(prices)} رمز، {'تنفيذ تلقائي' if auto else 'تنبيه فقط'}).")
         state["hb"] = today
+    # رسالة حالة مرة كل ساعة (مو كل 5 دقايق) عشان تتأكد إن السكان شغال
+    hour_key = dt.strftime("%Y-%m-%d %H")
+    if ok > 0 and state.get("status_h") != hour_key:
+        tg(f"✅ السكانر شغال: {len(prices)} رمز | صفقات مفتوحة: {n_open} | إشارات هالتشغيل: {len(tickets)}")
+        state["status_h"] = hour_key
+    no_candles = ok == 0
+    if no_candles and now - state.get("warn_t", 0) > 3600:   # تحذير مرة بالساعة بدل كل 5 دقايق
+        tg("⚠️ السكانر: ما وصلت أي شموع. شوف سجل Actions.")
+        state["warn_t"] = now
     save_state(state)
-    if ok == 0:
-        tg("⚠️ السكانر: ما وصلت أي شموع. شوف سجل Actions."); sys.exit(1)
+    if no_candles:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
