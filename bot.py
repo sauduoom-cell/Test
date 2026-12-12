@@ -488,7 +488,7 @@ def main():
                     "alias": t["alias"], "side": t["sig"]["side"],
                     "lots": m.group(1) if m else "0.01",
                     "entry": t["sig"]["entry"], "sl": t["sig"]["sl"], "tp": t["sig"]["tp"],
-                    "t": now, "seen": False}
+                    "t": now, "seen": True}
         tg(msg)
     print(f"alerts sent: {len(tickets)}")
     today = dt.strftime("%Y-%m-%d")
