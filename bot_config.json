@@ -1,6 +1,6 @@
 {
  "auto_trade": true,
- "max_open_positions": 3,
+ "max_open_positions": 10,
  "max_lots": 1.0,
  "max_slippage_r": 0.3,
  "min_lot_max_risk_pct": 3.0,
