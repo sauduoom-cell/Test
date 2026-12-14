@@ -95,14 +95,6 @@
  },
  "recent": [
   {
-   "alias": "USDJPY",
-   "exp": {
-    "USD": 1,
-    "JPY": -1
-   },
-   "ts": 1797229849.6548867
-  },
-  {
    "alias": "EURCAD",
    "exp": {
     "EUR": -1,
