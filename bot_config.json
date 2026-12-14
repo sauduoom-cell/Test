@@ -7,7 +7,7 @@
  "equity_override": null,
  "account_equity": 140,
  "risk_pct": 1.2,
- "max_alerts_per_day": 30,
+ "max_alerts_per_day": 60,
  "daily_loss_limit_pct": 10,
  "corr_cap": 2,
  "corr_window_h": 4,
