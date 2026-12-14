@@ -40,7 +40,8 @@
   "BTCUSD|momentum|SELL|1797162900": 1797163244.0685484,
   "BTCUSD|momentum|SELL|1797164400": 1797164721.5066488,
   "BTCUSD|momentum|SELL|1797166200": 1797166525.03253,
-  "BTCUSD|momentum|SELL|1797181800": 1797182128.1837502
+  "BTCUSD|momentum|SELL|1797181800": 1797182128.1837502,
+  "NZDJPY|squeeze|BUY|1797206400": 1797207331.1576211
  },
  "recent": [
   {
@@ -63,15 +64,34 @@
     "BTCUSD": -1
    },
    "ts": 1797182128.1837502
+  },
+  {
+   "alias": "NZDJPY",
+   "exp": {
+    "NZD": 1,
+    "JPY": -1
+   },
+   "ts": 1797207331.1576211
   }
  ],
  "hb": "2026-12-13",
  "daily": {
   "date": "2026-12-14",
-  "count": 0
+  "count": 1
  },
  "eq_shown": "2026-12-14",
- "open": {},
+ "open": {
+  "NZDJPY": {
+   "alias": "NZDJPY",
+   "side": "BUY",
+   "lots": "0.01",
+   "entry": 86.982,
+   "sl": 86.8898940570785,
+   "tp": 87.16621188584301,
+   "t": 1797207331.1576211,
+   "seen": true
+  }
+ },
  "last_bal": 151.99,
  "status_h": "2026-12-14 00"
 }
