@@ -14,7 +14,7 @@ import results
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TF_SEC = {"M5": 300, "M15": 900, "H1": 3600}
-NEED = {"M5": 150, "M15": 200, "H1": 80}
+NEED = {"M5": 300, "M15": 200, "H1": 80}   # M5 = 25 ساعة عشان VWAP اليومي يكتمل
 b64u = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
@@ -300,7 +300,7 @@ def scan(data, universe, cfg, state, now, prices):
             ac = cfg["agents"].get(aname, {})
             if not ac.get("enabled") or ("symbols" in ac and alias not in ac["symbols"]):
                 continue
-            tf = {"momentum": "M5"}.get(aname, "M15")
+            tf = {"momentum": "M5", "vwap": "M5"}.get(aname, "M15")
             cs = d.get(tf)
             if not cs or (now - (cs[-1]["t"] + TF_SEC[tf])) / 60 > age_max[tf]:
                 continue
@@ -348,7 +348,7 @@ def scan(data, universe, cfg, state, now, prices):
         if warns:
             lines.append("⚠️ ارتباط: تعرض مكرر على " + ", ".join(warns) + " — لا تضاعف المخاطرة")
         tickets.append({"text": "\n".join(lines), "alias": alias, "cls": cls, "sig": main,
-                        "key": items[0][3]})
+                        "key": items[0][3], "agents": agents})
         keys += [i[3] for i in items]
         batch_exp.append({"alias": alias, "exp": exp})
         recent_entry = {"alias": alias, "exp": exp, "ts": now}
@@ -361,6 +361,8 @@ def scan(data, universe, cfg, state, now, prices):
 # ---------------- التنفيذ ----------------
 def execute(ex, t, name, cfg, prices, data, open_syms, n_open):
     alias, cls, sig = t["alias"], t["cls"], t["sig"]
+    if cfg.get("_halt"):
+        return f"⏸ ما نُفذت: {cfg['_halt']}"
     if n_open >= cfg.get("max_open_positions", 3):
         return f"⏸ ما نُفذت: وصلنا حد الصفقات المفتوحة ({n_open})"
     if name in open_syms:
@@ -428,7 +430,8 @@ def main():
     for alias, name, cls in universe:
         if names and name not in names:
             continue
-        need = ["M15", "H1"] + (["M5"] if alias in cfg["agents"]["momentum"].get("symbols", [alias]) else [])
+        m5_syms = set(cfg["agents"]["momentum"].get("symbols", [alias])) | set(cfg["agents"].get("vwap", {}).get("symbols", []))
+        need = ["M15", "H1"] + (["M5"] if alias in m5_syms else [])
         for tf in need:
             tasks.append((alias, name, cls, tf))
 
@@ -467,6 +470,21 @@ def main():
         elif equity is not None:
             cfg["account_equity"] = equity   # الرصيد الحقيقي من Exness
         print(f"equity={equity} open={n_open} {sorted(open_syms)}")
+        # حد الخسارة اليومي: يوقف الصفقات الجديدة فقط (الصفقات المفتوحة تكمل لوقفها أو هدفها)
+        limit = cfg.get("daily_loss_limit_pct", 3.0)
+        dl = state["daily"]
+        if limit and bal is not None and equity is not None:
+            if dl.get("start_bal") is None:
+                dl["start_bal"] = bal          # رصيد بداية اليوم (UTC)
+            loss_pct = (dl["start_bal"] - equity) / dl["start_bal"] * 100 if dl["start_bal"] else 0
+            print(f"daily loss: {loss_pct:.2f}% (limit {limit}%)")
+            if loss_pct >= limit:
+                cfg["_halt"] = f"حد الخسارة اليومي {limit}% (خسارة اليوم {loss_pct:.2f}%)"
+                if not dl.get("halt_sent"):
+                    tg(f"🛑 وصلنا حد الخسارة اليومي {limit}% (خسارة اليوم {loss_pct:.2f}%). "
+                       f"البوت يوقف الصفقات الجديدة لباقي اليوم ويرجع بعد منتصف الليل UTC. "
+                       f"الصفقات المفتوحة تكمل لوقفها أو هدفها.")
+                    dl["halt_sent"] = True
         try:   # بطاقات نتيجة الصفقات المقفولة؛ أي خطأ فيها ما يوقف السكانر
             results.check_closed(state, open_syms, bal, data, now)
         except Exception as e:
@@ -486,6 +504,7 @@ def main():
                 m = re.search(r" ([0-9.]+) لوت", msg.splitlines()[-1])
                 state.setdefault("open", {})[nm] = {
                     "alias": t["alias"], "side": t["sig"]["side"],
+                    "agents": t.get("agents") or [t["sig"]["agent"]],
                     "lots": m.group(1) if m else "0.01",
                     "entry": t["sig"]["entry"], "sl": t["sig"]["sl"], "tp": t["sig"]["tp"],
                     "t": now, "seen": True}
@@ -503,7 +522,11 @@ def main():
     # رسالة حالة مرة كل ساعة (مو كل 5 دقايق) عشان تتأكد إن السكان شغال
     hour_key = dt.strftime("%Y-%m-%d %H")
     if ok > 0 and state.get("status_h") != hour_key:
-        tg(f"✅ السكانر شغال: {len(prices)} رمز | صفقات مفتوحة: {n_open} | إشارات هالتشغيل: {len(tickets)}")
+        msg_h = f"✅ السكانر شغال: {len(prices)} رمز | صفقات مفتوحة: {n_open} | إشارات هالتشغيل: {len(tickets)}"
+        st_txt = results.stats_text(state)
+        if st_txt:
+            msg_h += "\n" + st_txt
+        tg(msg_h)
         state["status_h"] = hour_key
     no_candles = ok == 0
     if no_candles and now - state.get("warn_t", 0) > 3600:   # تحذير مرة بالساعة بدل كل 5 دقايق
