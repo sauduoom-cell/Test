@@ -8,7 +8,7 @@
  "account_equity": 140,
  "risk_pct": 1.2,
  "max_alerts_per_day": 30,
- "daily_loss_limit_pct": 3.0,
+ "daily_loss_limit_pct": 10,
  "corr_cap": 2,
  "corr_window_h": 4,
  "heartbeat_hour_utc": 6,
