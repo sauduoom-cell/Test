@@ -64,13 +64,6 @@
  },
  "recent": [
   {
-   "alias": "BTCUSD",
-   "exp": {
-    "BTCUSD": -1
-   },
-   "ts": 1797182128.1837502
-  },
-  {
    "alias": "NZDJPY",
    "exp": {
     "NZD": 1,
