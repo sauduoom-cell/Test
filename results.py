@@ -192,6 +192,27 @@ def _exit_from_candles(p, d):
     return cs[-1]["c"] if cs else p["entry"]
 
 
+def _record(state, p, win, pnl):
+    """يسجل نتيجة الصفقة باسم الوكيل (أو الوكلاء إذا انضمت إشارات)."""
+    ag = p.get("agents") or ([p["agent"]] if p.get("agent") else [])
+    key = "+".join(ag) if ag else "غير معروف"
+    s = state.setdefault("stats", {}).setdefault(key, {"n": 0, "w": 0, "pnl": 0.0})
+    s["n"] += 1
+    s["w"] += 1 if win else 0
+    if pnl is not None:
+        s["pnl"] = round(s["pnl"] + pnl, 2)
+
+
+def stats_text(state):
+    st = state.get("stats") or {}
+    if not st:
+        return ""
+    lines = ["📊 أداء الوكلاء:"]
+    for k, s in sorted(st.items(), key=lambda kv: -kv[1]["n"]):
+        lines.append(f"{k}: {s['n']} صفقة | ربح {s['w']} ({s['w'] * 100 // s['n']}%) | {s['pnl']:+.2f}$")
+    return "\n".join(lines)
+
+
 def check_closed(state, open_syms, bal, data, now):
     """استدعها كل دورة بعد snapshot. ترسل بطاقة لكل صفقة انقفلت."""
     tracked = state.setdefault("open", {})
@@ -212,6 +233,7 @@ def check_closed(state, open_syms, bal, data, now):
             if last:
                 pct = pnl / last * 100
         win = pnl >= 0 if pnl is not None else abs(exit_px - p["tp"]) < abs(exit_px - p["sl"])
+        _record(state, p, win, pnl)
         send_card(p, win, pnl, exit_px, pct)
     if bal is not None:
         state["last_bal"] = bal
