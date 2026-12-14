@@ -6,7 +6,7 @@
  "min_lot_max_risk_pct": 3.0,
  "equity_override": null,
  "account_equity": 140,
- "risk_pct": 3,
+ "risk_pct": 1.2,
  "max_alerts_per_day": 30,
  "daily_loss_limit_pct": 3.0,
  "corr_cap": 2,
@@ -112,6 +112,16 @@
   },
   "range": {
    "enabled": true
+  },
+  "vwap": {
+   "enabled": true,
+   "symbols": [
+    "XAUUSD",
+    "US30",
+    "US100",
+    "EURUSD",
+    "BTCUSD"
+   ]
   }
  },
  "params": {
@@ -141,6 +151,13 @@
   "range_rsi_hi": 70,
   "range_rsi_lo": 30,
   "range_adx_max": 20,
-  "range_lookback": 20
+  "range_lookback": 20,
+  "vwap_entry_atr": 1.2,
+  "vwap_stop_atr": 0.8,
+  "vwap_rsi_period": 7,
+  "vwap_rsi_buy": 30,
+  "vwap_rsi_sell": 70,
+  "vwap_skip_bars": 3,
+  "vwap_fresh_only": true
  }
 }
