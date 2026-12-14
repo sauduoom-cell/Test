@@ -92,14 +92,6 @@
  },
  "recent": [
   {
-   "alias": "EURCAD",
-   "exp": {
-    "EUR": -1,
-    "CAD": 1
-   },
-   "ts": 1797232533.0344875
-  },
-  {
    "alias": "NZDUSD",
    "exp": {
     "NZD": -1,
