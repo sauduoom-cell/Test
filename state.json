@@ -78,22 +78,6 @@
  },
  "recent": [
   {
-   "alias": "USDJPY",
-   "exp": {
-    "USD": 1,
-    "JPY": -1
-   },
-   "ts": 1797211838.902205
-  },
-  {
-   "alias": "NZDUSD",
-   "exp": {
-    "NZD": -1,
-    "USD": 1
-   },
-   "ts": 1797211838.902205
-  },
-  {
    "alias": "AUDUSD",
    "exp": {
     "AUD": -1,
