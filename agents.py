@@ -1,5 +1,5 @@
 """
-أربعة وكلاء (Agents) — كل وكيل يفحص آخر شمعة مغلقة ويرجع إشارة أو None.
+خمسة وكلاء (Agents) — كل وكيل يفحص آخر شمعة مغلقة ويرجع إشارة أو None.
 d = {"M5": [...], "M15": [...], "H1": [...]} شموع مغلقة فقط، كل شمعة dict: t,o,h,l,c,v
 """
 from indicators import sma, stdev, ema, atr, rsi, adx, pivots
@@ -180,5 +180,53 @@ def agent_range(d, p):
     return None
 
 
+# ---------------- Agent 5: VWAP Mean Reversion (M5) ----------------
+def agent_vwap(d, p):
+    """ارتداد إلى VWAP اليومي (UTC): السعر يبتعد عن VWAP بأكثر من vwap_entry_atr × ATR مع RSI متطرف،
+    الوقف vwap_stop_atr × ATR، والهدف = VWAP وقت الإشارة. يدخل أول شمعة تحقق الشروط فقط."""
+    tf = "M5"; cs = d.get(tf, [])
+    if len(cs) < 40:
+        return None
+    o, h, l, c = _arr(cs); i = len(c) - 1
+    day0 = cs[i]["t"] - cs[i]["t"] % 86400          # بداية يوم UTC
+    day = [k for k, x in enumerate(cs) if x["t"] >= day0]
+    skip = p.get("vwap_skip_bars", 3)               # نتجاهل أول شموع اليوم
+    if len(day) <= skip:
+        return None
+    use_vol = sum(cs[k]["v"] for k in day) > 0      # لو الحجم صفر نوزن الشموع بالتساوي
+    vw, cum_pv, cum_v = {}, 0.0, 0.0
+    for k in day:
+        w = cs[k]["v"] if use_vol else 1.0
+        cum_pv += (h[k] + l[k] + c[k]) / 3.0 * w
+        cum_v += w
+        vw[k] = cum_pv / cum_v if cum_v > 0 else None
+    a = atr(h, l, c, p["atr_period"])
+    r = rsi(c, p.get("vwap_rsi_period", 7))
+    em, sm = p.get("vwap_entry_atr", 1.2), p.get("vwap_stop_atr", 0.8)
+    rsi_buy, rsi_sell = p.get("vwap_rsi_buy", 30), p.get("vwap_rsi_sell", 70)
+    fresh = p.get("vwap_fresh_only", True)
+
+    def cond(k, side):
+        if k not in vw or vw[k] is None or a[k] is None or r[k] is None:
+            return False
+        if side == "BUY":
+            return c[k] <= vw[k] - em * a[k] and r[k] < rsi_buy
+        return c[k] >= vw[k] + em * a[k] and r[k] > rsi_sell
+
+    for side in ("BUY", "SELL"):
+        if not cond(i, side) or (fresh and cond(i - 1, side)):
+            continue
+        v = vw[i]
+        if side == "BUY":
+            sig = _sig("VWAP", tf, "BUY", c[i], c[i] - sm * a[i], v, cs[i]["t"],
+                       f"{(v - c[i]) / a[i]:.1f}ATR تحت VWAP, RSI {r[i]:.0f}")
+        else:
+            sig = _sig("VWAP", tf, "SELL", c[i], c[i] + sm * a[i], v, cs[i]["t"],
+                       f"{(c[i] - v) / a[i]:.1f}ATR فوق VWAP, RSI {r[i]:.0f}")
+        if sig:
+            return sig
+    return None
+
+
 AGENTS = {"squeeze": agent_squeeze, "trendline": agent_trendline,
-          "momentum": agent_momentum, "range": agent_range}
+          "momentum": agent_momentum, "range": agent_range, "vwap": agent_vwap}
