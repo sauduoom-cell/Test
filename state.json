@@ -86,7 +86,8 @@
   "XAUUSD|momentum|BUY|1797323100": 1797323436.549906,
   "XAUUSD|momentum|BUY|1797323400": 1797323724.8847759,
   "BTCUSD|momentum|BUY|1797333900": 1797334236.4182448,
-  "BTCUSD|momentum|BUY|1797334200": 1797334530.6907027
+  "BTCUSD|momentum|BUY|1797334200": 1797334530.6907027,
+  "BTCUSD|momentum|BUY|1797336000": 1797336323.4784477
  },
  "recent": [
   {
@@ -183,29 +184,23 @@
     "BTCUSD": 1
    },
    "ts": 1797334530.6907027
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": 1
+   },
+   "ts": 1797336323.4784477
   }
  ],
  "hb": "2026-12-15",
  "daily": {
   "date": "2026-12-15",
-  "count": 13,
+  "count": 14,
   "start_bal": 145.49
  },
  "eq_shown": "2026-12-15",
  "open": {
-  "NZDUSD": {
-   "alias": "NZDUSD",
-   "side": "SELL",
-   "agents": [
-    "Squeeze"
-   ],
-   "lots": "0.02",
-   "entry": 0.5352300000000001,
-   "sl": 0.5358957380519644,
-   "tp": 0.5338985238960714,
-   "t": 1797263430.9549122,
-   "seen": true
-  },
   "BTCUSD": {
    "alias": "BTCUSD",
    "side": "BUY",
@@ -220,7 +215,7 @@
    "seen": true
   }
  },
- "last_bal": 155.9,
+ "last_bal": 156.54,
  "status_h": "2026-12-15 12",
  "stats": {
   "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641": {
@@ -229,9 +224,9 @@
    "pnl": 3.47
   },
   "Squeeze": {
-   "n": 2,
-   "w": 0,
-   "pnl": -3.87
+   "n": 3,
+   "w": 1,
+   "pnl": -3.23
   },
   "Squeeze+Trendline": {
    "n": 1,
