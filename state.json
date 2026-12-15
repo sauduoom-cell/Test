@@ -315,12 +315,11 @@
  ],
  "hb": "2026-12-14",
  "daily": {
-  "date": "2026-12-14",
-  "count": 60,
-  "start_bal": 144.0,
-  "halt_sent": true
+  "date": "2026-12-15",
+  "count": 0,
+  "start_bal": 145.49
  },
- "eq_shown": "2026-12-14",
+ "eq_shown": "2026-12-15",
  "open": {
   "NZDUSD": {
    "alias": "NZDUSD",
@@ -337,7 +336,7 @@
   }
  },
  "last_bal": 145.49,
- "status_h": "2026-12-14 23",
+ "status_h": "2026-12-15 00",
  "stats": {
   "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641": {
    "n": 1,
