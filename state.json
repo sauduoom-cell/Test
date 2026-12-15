@@ -99,13 +99,6 @@
  },
  "recent": [
   {
-   "alias": "BTCUSD",
-   "exp": {
-    "BTCUSD": -1
-   },
-   "ts": 1797315632.4982598
-  },
-  {
    "alias": "XAUUSD",
    "exp": {
     "XAU": 1,
