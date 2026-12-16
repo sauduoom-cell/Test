@@ -1,7 +1,5 @@
 {
  "sent": {
-  "USDJPY|squeeze|BUY|1797210900": 1797211838.902205,
-  "NZDUSD|squeeze|SELL|1797210900": 1797211838.902205,
   "AUDUSD|squeeze|SELL|1797211800": 1797212728.6181076,
   "NZDUSD|squeeze|SELL|1797211800": 1797212728.6181076,
   "AUDUSD|squeeze|SELL|1797212700": 1797213646.831328,
@@ -101,13 +99,6 @@
   "BTCUSD|momentum|SELL|1797379500": 1797379830.8835695
  },
  "recent": [
-  {
-   "alias": "BTCUSD",
-   "exp": {
-    "BTCUSD": 1
-   },
-   "ts": 1797341438.4155784
-  },
   {
    "alias": "BTCUSD",
    "exp": {
