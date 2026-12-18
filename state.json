@@ -81,22 +81,8 @@
   "start_bal": 158.8
  },
  "eq_shown": "2026-12-18",
- "open": {
-  "BTCUSD": {
-   "alias": "BTCUSD",
-   "side": "SELL",
-   "agents": [
-    "Momentum"
-   ],
-   "lots": "0.01",
-   "entry": 44437.42,
-   "sl": 44835.91197375918,
-   "tp": 43839.68203936122,
-   "t": 1797564324.3186991,
-   "seen": true
-  }
- },
- "last_bal": 158.8,
+ "open": {},
+ "last_bal": 154.44,
  "status_h": "2026-12-18 05",
  "stats": {
   "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641": {
@@ -120,9 +106,9 @@
    "pnl": -2.58
   },
   "Momentum": {
-   "n": 13,
+   "n": 14,
    "w": 6,
-   "pnl": 6.96
+   "pnl": 2.6
   },
   "Trendline": {
    "n": 1,
