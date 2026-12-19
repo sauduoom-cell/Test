@@ -1,6 +1,5 @@
 {
  "sent": {
-  "XAUUSD|squeeze|BUY|1797511500": 1797512450.1597352,
   "XAUUSD|momentum|BUY|1797513900": 1797514240.113136,
   "XAUUSD|momentum|SELL|1797517200": 1797517531.4978359,
   "XAUUSD|momentum|SELL|1797520800": 1797521147.8190248,
@@ -55,13 +54,6 @@
   "BTCUSD|momentum|BUY|1797680700": 1797681035.6707635
  },
  "recent": [
-  {
-   "alias": "BTCUSD",
-   "exp": {
-    "BTCUSD": 1
-   },
-   "ts": 1797642048.7515056
-  },
   {
    "alias": "BTCUSD",
    "exp": {
