@@ -47,14 +47,6 @@
   {
    "alias": "XAUUSD",
    "exp": {
-    "XAU": 1,
-    "USD": -1
-   },
-   "ts": 1798018834.8563926
-  },
-  {
-   "alias": "XAUUSD",
-   "exp": {
     "XAU": -1,
     "USD": 1
    },
