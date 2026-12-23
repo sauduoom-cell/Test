@@ -41,7 +41,8 @@
   "BTCUSD|momentum|SELL|1797962700": 1797963034.4410691,
   "BTCUSD|momentum|BUY|1797970500": 1797970837.876618,
   "BTCUSD|momentum|BUY|1797979500": 1797979836.3746073,
-  "BTCUSD|momentum|BUY|1797980700": 1797981039.318767
+  "BTCUSD|momentum|BUY|1797980700": 1797981039.318767,
+  "XAUUSD|momentum|BUY|1798013400": 1798013739.5246758
  },
  "recent": [
   {
@@ -64,12 +65,20 @@
     "BTCUSD": 1
    },
    "ts": 1797981039.318767
+  },
+  {
+   "alias": "XAUUSD",
+   "exp": {
+    "XAU": 1,
+    "USD": -1
+   },
+   "ts": 1798013739.5246758
   }
  ],
  "hb": "2026-12-23",
  "daily": {
   "date": "2026-12-23",
-  "count": 0,
+  "count": 1,
   "start_bal": 142.17
  },
  "eq_shown": "2026-12-23",
