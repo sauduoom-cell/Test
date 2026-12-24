@@ -168,19 +168,6 @@
  },
  "eq_shown": "2026-12-24",
  "open": {
-  "BTCUSD": {
-   "alias": "BTCUSD",
-   "side": "BUY",
-   "agents": [
-    "Squeeze"
-   ],
-   "lots": "0.01",
-   "entry": 47689.3,
-   "sl": 47435.89784347667,
-   "tp": 48196.104313046664,
-   "t": 1798092055.755187,
-   "seen": true
-  },
   "XAUUSD": {
    "alias": "XAUUSD",
    "side": "BUY",
@@ -195,7 +182,7 @@
    "seen": true
   }
  },
- "last_bal": 145.88,
+ "last_bal": 151.26,
  "status_h": "2026-12-24 08",
  "stats": {
   "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641": {
@@ -204,9 +191,9 @@
    "pnl": 3.47
   },
   "Squeeze": {
-   "n": 12,
-   "w": 5,
-   "pnl": 9.53
+   "n": 13,
+   "w": 6,
+   "pnl": 14.91
   },
   "Squeeze+Trendline": {
    "n": 1,
