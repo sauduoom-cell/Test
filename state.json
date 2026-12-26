@@ -45,16 +45,10 @@
   "BTCUSD|momentum|SELL|1798267800": 1798268134.8826358,
   "BTCUSD|momentum|BUY|1798285500": 1798285837.2098155,
   "BTCUSD|momentum|BUY|1798285800": 1798286136.5825858,
-  "BTCUSD|momentum|BUY|1798286400": 1798286727.709021
+  "BTCUSD|momentum|BUY|1798286400": 1798286727.709021,
+  "BTCUSD|squeeze|BUY|1798308000": 1798308937.8669753
  },
  "recent": [
-  {
-   "alias": "BTCUSD",
-   "exp": {
-    "BTCUSD": -1
-   },
-   "ts": 1798265735.1167278
-  },
   {
    "alias": "BTCUSD",
    "exp": {
@@ -103,16 +97,37 @@
     "BTCUSD": 1
    },
    "ts": 1798286727.709021
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": 1
+   },
+   "ts": 1798308937.8669753
   }
  ],
  "hb": "2026-12-26",
  "daily": {
   "date": "2026-12-26",
-  "count": 16,
+  "count": 17,
   "start_bal": 161.68
  },
  "eq_shown": "2026-12-26",
- "open": {},
+ "open": {
+  "BTCUSD": {
+   "alias": "BTCUSD",
+   "side": "BUY",
+   "agents": [
+    "Squeeze"
+   ],
+   "lots": "0.01",
+   "entry": 49526.590000000004,
+   "sl": 49330.526630386354,
+   "tp": 49918.716739227304,
+   "t": 1798308937.8669753,
+   "seen": true
+  }
+ },
  "last_bal": 165.96,
  "status_h": "2026-12-26 18",
  "stats": {
