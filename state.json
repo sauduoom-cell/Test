@@ -45,7 +45,8 @@
   "BTCUSD|momentum|BUY|1798362300": 1798362639.1387806,
   "BTCUSD|momentum|BUY|1798362600": 1798362948.4581573,
   "BTCUSD|momentum|BUY|1798364400": 1798364738.3054998,
-  "BTCUSD|momentum|BUY|1798366500": 1798366838.069213
+  "BTCUSD|momentum|BUY|1798366500": 1798366838.069213,
+  "BTCUSD|momentum|BUY|1798367100": 1798367449.321565
  },
  "recent": [
   {
@@ -145,12 +146,19 @@
     "BTCUSD": 1
    },
    "ts": 1798366838.069213
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": 1
+   },
+   "ts": 1798367449.321565
   }
  ],
  "hb": "2026-12-27",
  "daily": {
   "date": "2026-12-27",
-  "count": 14,
+  "count": 15,
   "start_bal": 164.24
  },
  "eq_shown": "2026-12-27",
