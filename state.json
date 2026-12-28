@@ -57,7 +57,8 @@
   "BTCUSD|momentum|SELL|1798446300": 1798446650.533791,
   "BTCUSD|momentum|SELL|1798446600": 1798446927.7582433,
   "XAUUSD|squeeze|SELL|1798461000": 1798461940.8353329,
-  "XAUUSD|squeeze|SELL|1798463700": 1798464664.8946767
+  "XAUUSD|squeeze|SELL|1798463700": 1798464664.8946767,
+  "BTCUSD|momentum|BUY|1798465800": 1798466131.3839188
  },
  "recent": [
   {
@@ -166,16 +167,37 @@
     "USD": 1
    },
    "ts": 1798464664.8946767
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": 1
+   },
+   "ts": 1798466131.3839188
   }
  ],
  "hb": "2026-12-28",
  "daily": {
   "date": "2026-12-28",
-  "count": 19,
+  "count": 20,
   "start_bal": 164.09
  },
  "eq_shown": "2026-12-28",
- "open": {},
+ "open": {
+  "BTCUSD": {
+   "alias": "BTCUSD",
+   "side": "BUY",
+   "agents": [
+    "Momentum"
+   ],
+   "lots": "0.01",
+   "entry": 48605.47,
+   "sl": 48289.4094688822,
+   "tp": 49079.5607966767,
+   "t": 1798466131.3839188,
+   "seen": true
+  }
+ },
  "last_bal": 170.62,
  "status_h": "2026-12-28 13",
  "stats": {
