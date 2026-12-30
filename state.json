@@ -116,22 +116,8 @@
   "start_bal": 162.07
  },
  "eq_shown": "2026-12-30",
- "open": {
-  "BTCUSD": {
-   "alias": "BTCUSD",
-   "side": "BUY",
-   "agents": [
-    "Squeeze"
-   ],
-   "lots": "0.01",
-   "entry": 49077.41,
-   "sl": 48774.09193764309,
-   "tp": 49684.04612471383,
-   "t": 1798642853.9240556,
-   "seen": true
-  }
- },
- "last_bal": 152.56,
+ "open": {},
+ "last_bal": 149.6,
  "status_h": "2026-12-30 15",
  "stats": {
   "\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641": {
@@ -140,9 +126,9 @@
    "pnl": 3.47
   },
   "Squeeze": {
-   "n": 24,
+   "n": 25,
    "w": 8,
-   "pnl": -1.76
+   "pnl": -4.72
   },
   "Squeeze+Trendline": {
    "n": 1,
