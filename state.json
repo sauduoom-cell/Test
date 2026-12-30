@@ -45,13 +45,6 @@
   {
    "alias": "BTCUSD",
    "exp": {
-    "BTCUSD": -1
-   },
-   "ts": 1798604137.2664843
-  },
-  {
-   "alias": "BTCUSD",
-   "exp": {
     "BTCUSD": 1
    },
    "ts": 1798628470.5073266
