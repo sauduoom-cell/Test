@@ -1,6 +1,5 @@
 {
  "sent": {
-  "BTCUSD|momentum|BUY|1798518300": 1798518668.41781,
   "BTCUSD|momentum|BUY|1798521000": 1798521336.1629596,
   "XAUUSD|momentum|BUY|1798527600": 1798527948.774495,
   "XAUUSD|momentum|BUY|1798527900": 1798528235.5376017,
@@ -41,7 +40,8 @@
   "BTCUSD|momentum|BUY|1798671300": 1798671652.9146628,
   "BTCUSD|momentum|BUY|1798673700": 1798674039.2752702,
   "BTCUSD|momentum|BUY|1798685400": 1798685729.8787131,
-  "BTCUSD|momentum|BUY|1798688100": 1798688435.5995023
+  "BTCUSD|momentum|BUY|1798688100": 1798688435.5995023,
+  "BTCUSD|momentum|BUY|1798691400": 1798691724.1736846
  },
  "recent": [
   {
@@ -141,12 +141,19 @@
     "BTCUSD": 1
    },
    "ts": 1798688435.5995023
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": 1
+   },
+   "ts": 1798691724.1736846
   }
  ],
  "hb": "2026-12-30",
  "daily": {
   "date": "2026-12-31",
-  "count": 2,
+  "count": 3,
   "start_bal": 152.88
  },
  "eq_shown": "2026-12-31",
