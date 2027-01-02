@@ -49,7 +49,8 @@
   "BTCUSD|momentum|SELL|1798842600": 1798842923.9167767,
   "BTCUSD|momentum|SELL|1798843200": 1798843546.664178,
   "BTCUSD|momentum|SELL|1798845600": 1798845925.7648382,
-  "BTCUSD|momentum|SELL|1798848000": 1798848326.1462238
+  "BTCUSD|momentum|SELL|1798848000": 1798848326.1462238,
+  "BTCUSD|momentum|SELL|1798851000": 1798851328.0388548
  },
  "recent": [
   {
@@ -107,16 +108,37 @@
     "BTCUSD": -1
    },
    "ts": 1798848326.1462238
+  },
+  {
+   "alias": "BTCUSD",
+   "exp": {
+    "BTCUSD": -1
+   },
+   "ts": 1798851328.0388548
   }
  ],
  "hb": "2027-01-01",
  "daily": {
   "date": "2027-01-02",
-  "count": 1,
+  "count": 2,
   "start_bal": 161.56
  },
  "eq_shown": "2027-01-02",
- "open": {},
+ "open": {
+  "BTCUSD": {
+   "alias": "BTCUSD",
+   "side": "SELL",
+   "agents": [
+    "Momentum"
+   ],
+   "lots": "0.01",
+   "entry": 46745.6,
+   "sl": 47239.70837965179,
+   "tp": 46004.43743052231,
+   "t": 1798851328.0388548,
+   "seen": true
+  }
+ },
  "last_bal": 167.02,
  "status_h": "2027-01-02 00",
  "stats": {
